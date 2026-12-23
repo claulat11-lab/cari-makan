@@ -758,7 +758,7 @@ dialog[open]{animation:naik .3s}dialog::backdrop{background:#431a3080}
 details{margin:12px 0}summary{cursor:pointer;font-weight:600;color:var(--pri);min-height:44px;display:flex;align-items:center}
 .lengket{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;z-index:2}.lengket>*{flex:1}
 
-#undi{text-align:center}.roda{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:18px auto 12px}.roda>svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px var(--sh))}.jarum{position:absolute;top:-10px;left:50%;translate:-50%;width:0;height:0;border:15px solid #0000;border-top:26px solid var(--pri);z-index:1}#undi h2{font-size:28px;min-height:34px;overflow-wrap:anywhere}
+#undi{text-align:center}.roda{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:18px auto 12px}.roda::before{content:'';position:absolute;inset:1%;border-radius:50%;box-shadow:0 6px 14px var(--sh)}.papan{width:100%;height:100%;will-change:transform}.papan svg{width:100%;height:100%;display:block}.jarum{position:absolute;top:-10px;left:50%;translate:-50%;width:0;height:0;border:15px solid #0000;border-top:26px solid var(--pri);transform-origin:50% 4px;z-index:1}#undi h2{font-size:28px;min-height:34px;overflow-wrap:anywhere}
 .konfeti{position:absolute;width:10px;height:10px;border-radius:3px;top:45%;left:50%;animation:letus .9s ease-out forwards;pointer-events:none}@keyframes letus{to{transform:translate(var(--dx),var(--dy)) rotate(400deg);opacity:0}}
 #roti{position:fixed;z-index:99;left:50%;bottom:calc(24px + var(--sb));translate:-50%;background:var(--ink);color:var(--bg);border:0;margin:0;inset-inline-end:auto;top:auto;border-radius:99px;padding:10px 18px;font-weight:600;width:max-content;max-width:90vw}
 
@@ -1624,12 +1624,12 @@ $('rad').onchange=()=>{radSendiri=true;if(pos){pusatkan(pos,zoomRad());load()}};
 const ident=p=>({name:p.t.name,lat:p.lat,lon:p.lon,kat:p.kat[0]});
 
 // ---------- dialog ----------
-const dlg=$('dlg'),tutupX=`<button class="x" data-x aria-label="Tutup">${ik('x')}</button>`;let segarkan=null,diKlik=null,diInput=null,diTutup=null,undiT;
+const dlg=$('dlg'),tutupX=`<button class="x" data-x aria-label="Tutup">${ik('x')}</button>`;let segarkan=null,diKlik=null,diInput=null,diTutup=null;
 function bukaDlg(html,klik,input,tutup){
   if(dlg.open)dlg.close();diKlik=klik;diInput=input;diTutup=tutup;dlg.innerHTML='<div class="gagang"></div>'+html;dlg.style.transform='';dlg.showModal();dlg.scrollTop=0;
   const h=dlg.firstChild;let y=null;h.onpointerdown=e=>{y=e.clientY;h.setPointerCapture(e.pointerId)};h.onpointermove=e=>{if(y!==null)dlg.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};h.onpointerup=h.onpointercancel=e=>{if(y===null)return;const d=e.clientY-y;y=null;if(d>90)dlg.close();dlg.style.transform=''};
 }
-dlg.onclose=()=>{if(dlg.open)return;clearTimeout(undiT);const f=diTutup;segarkan=diTutup=diKlik=diInput=null;f?.()};
+dlg.onclose=()=>{if(dlg.open)return;const f=diTutup;segarkan=diTutup=diKlik=diInput=null;f?.()};
 dlg.onclick=e=>{if(e.target===dlg){const b=dlg.getBoundingClientRect();if(e.clientY<b.top||e.clientX<b.left||e.clientX>b.right||e.clientY>b.bottom)return dlg.close()}
   const x=e.target.closest('button');if(!x)return;if('x'in x.dataset)return dlg.close();diKlik?.(x)};
 dlg.oninput=e=>diInput?.(e.target);
@@ -1695,16 +1695,21 @@ ${p.own?`<p style="margin-top:14px"><button data-a="hapusT">Hapus tempat ini</bu
 $('acak').onclick=()=>{
   const r=saring().r;if(!r.length)return;let isi,hasil,putar=0;
   const pilih=()=>{isi=[...r.slice(0,30)].sort(()=>Math.random()-.5).slice(0,8);hasil=null};pilih();
-  bukaDlg(`<div class="badan" id="undi"><div class="judul"><h2>Bingung? Putar saja</h2>${tutupX}</div><div class="roda"><div class="jarum"></div><svg viewBox="-100 -100 200 200" aria-hidden="true"></svg></div><h2 id="uN" aria-live="polite"></h2><p id="uK" class="mut" style="min-height:42px"></p><div class="lengket"><button id="uP">Putar lagi</button><button id="uB" class="pri" disabled>Lihat tempatnya</button></div><button id="uG" class="teks">Ganti isi roda</button></div>`,x=>{if(x.id==='uP')mulai();else if(x.id==='uG'){pilih();lukis();mulai()}else if(x.id==='uB'&&hasil){const id=hasil.id;dlg.close();sorot(id);setTimeout(()=>buka(id))}});
-  const S=dlg.querySelector('.roda>svg'),n0=()=>isi.length;
+  bukaDlg(`<div class="badan" id="undi"><div class="judul"><h2>Bingung? Putar saja</h2>${tutupX}</div><div class="roda"><div class="jarum"></div><div class="papan"><svg viewBox="-100 -100 200 200" aria-hidden="true"></svg></div></div><h2 id="uN" aria-live="polite"></h2><p id="uK" class="mut" style="min-height:42px"></p><div class="lengket"><button id="uP">Putar lagi</button><button id="uB" class="pri" disabled>Lihat tempatnya</button></div><button id="uG" class="teks">Ganti isi roda</button></div>`,x=>{if(x.id==='uP')mulai();else if(x.id==='uG'){pilih();lukis();mulai()}else if(x.id==='uB'&&hasil){const id=hasil.id;dlg.close();sorot(id);setTimeout(()=>buka(id))}},null,()=>anim?.cancel());
+  const S=dlg.querySelector('.papan svg'),papan=dlg.querySelector('.papan'),jarum=dlg.querySelector('.jarum'),n0=()=>isi.length;let anim=null;
   const lukis=()=>{const n=n0(),a=2*Math.PI/n,P=t=>`${(96*Math.sin(t)).toFixed(2)} ${(-96*Math.cos(t)).toFixed(2)}`;
-    S.style.transition='none';S.style.transform=`rotate(${putar=0}deg)`;
-    S.innerHTML=isi.map((p,i)=>{const m=(i+.5)*360/n,w=[...p.t.name].slice(0,13).join('')+(p.t.name.length>13?'…':'');return`${n===1?`<circle r="96" fill="${warna(p.kat[0])}" stroke="#fff" stroke-width="2"/>`:`<path d="M0 0L${P(i*a)}A96 96 0 0 1 ${P((i+1)*a)}Z" fill="${warna(p.kat[0])}" stroke="#fff" stroke-width="2"/>`}<g transform="rotate(${m})"><g class="g" transform="translate(-12 -92) scale(.5)" fill="none" stroke="#431a30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#g-${p.kat[0]}" width="48" height="48"/></g><text transform="translate(3 -62) rotate(90)" font-size="7" font-weight="600" fill="#431a30" stroke="none">${esc(w)}</text></g>`}).join('')+'<circle r="98" fill="none" stroke="#c92f57" stroke-width="4"/><circle r="12" fill="#fff" stroke="#c92f57" stroke-width="4"/>'};
-  const mulai=()=>{const n=n0(),i=Math.random()*n|0;hasil=null;dlg.querySelector('#uB').disabled=dlg.querySelector('#uP').disabled=true;dlg.querySelector('#uN').textContent='';dlg.querySelector('#uK').textContent='';
-    const tuju=360-(i+.2+Math.random()*.6)*360/n;putar=Math.ceil(putar/360)*360+(tenang.matches?0:1800)+tuju;const ms=tenang.matches?0:3400;void S.getBoundingClientRect();S.style.transition=`transform ${ms}ms cubic-bezier(.12,.75,.15,1)`;S.style.transform=`rotate(${putar}deg)`;
-    clearTimeout(undiT);undiT=setTimeout(()=>{if(!S.isConnected)return;hasil=isi[i];dlg.querySelector('#uN').textContent=hasil.t.name;dlg.querySelector('#uK').textContent=`${km(hasil.d)}, ${ST[hasil.h[0]][0].toLowerCase()}, ${hargaTeks(hasil)}${hasil.p&&!hasil.p.real?' (perkiraan)':''}`;dlg.querySelector('#uB').disabled=dlg.querySelector('#uP').disabled=false;
-      if(!tenang.matches){const R=dlg.querySelector('.roda');R.insertAdjacentHTML('beforeend',Array.from({length:22},(_,k)=>`<i class="konfeti" style="background:${['#c92f57','#ffc94d','#6fb377','#6cbcd8','#b79ae8'][k%5]};--dx:${Math.cos(k*.57)*(90+k*5)|0}px;--dy:${Math.sin(k*.57)*(90+k*5)-40|0}px"></i>`).join(''));setTimeout(()=>R.querySelectorAll('.konfeti').forEach(x=>x.remove()),1000)}},ms+60)};
-  lukis();mulai()};
+    anim?.cancel();anim=null;papan.style.transform=`rotate(${putar=0}deg)`;
+    S.innerHTML=isi.map((p,i)=>{const m=(i+.5)*360/n,h=[...p.t.name],w=h.length>12?h.slice(0,11).join('').trim()+'…':h.join('');return`${n===1?`<circle r="96" fill="${warna(p.kat[0])}" stroke="#fff" stroke-width="2"/>`:`<path d="M0 0L${P(i*a)}A96 96 0 0 1 ${P((i+1)*a)}Z" fill="${warna(p.kat[0])}" stroke="#fff" stroke-width="2"/>`}<g transform="rotate(${m})"><g class="g" transform="translate(-12 -92) scale(.5)" fill="none" stroke="#431a30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#g-${p.kat[0]}" width="48" height="48"/></g><text transform="translate(3 -62) rotate(90)" font-size="7" font-weight="600" fill="#431a30" stroke="none">${esc(w)}</text></g>`}).join('')+'<circle r="98" fill="none" stroke="#c92f57" stroke-width="4"/><circle r="12" fill="#fff" stroke="#c92f57" stroke-width="4"/>'};
+  const mulai=(tunda=0)=>{const n=n0(),i=Math.random()*n|0;hasil=null;dlg.querySelector('#uB').disabled=dlg.querySelector('#uP').disabled=true;dlg.querySelector('#uN').textContent='';dlg.querySelector('#uK').textContent='';
+    // berhenti tepat di irisan ke-i: mulai pelan, kencang di tengah, lalu melambat halus. Tetap berputar (lebih pelan) saat Kurangi Gerakan aktif
+    const iris=360/n,dari=putar%360,akhir=(tenang.matches?720:1800)+360+360-(i+.2+Math.random()*.6)*iris,G=d=>({transform:`rotate(${d}deg)`});
+    anim?.cancel();const a=anim=papan.animate([{...G(dari),easing:'cubic-bezier(.32,.08,.28,1)'},G(akhir)],{duration:5200,delay:tunda,fill:'both'});
+    // jarum tersentak tiap melewati batas irisan
+    let irisan=null,k=0,t0=0;const tik=t=>{if(a!==anim)return void(jarum.style.transform='');const m=new DOMMatrixReadOnly(getComputedStyle(papan).transform),x=Math.floor(((Math.atan2(m.b,m.a)*180/Math.PI+360)%360)/iris);
+      k*=Math.exp(-(t-t0)/80);t0=t;if(irisan!==null&&x!==irisan)k=1;irisan=x;jarum.style.transform=`rotate(${(-18*k).toFixed(2)}deg)`;requestAnimationFrame(tik)};requestAnimationFrame(t=>{t0=t;tik(t)});
+    a.onfinish=()=>{putar=akhir%360;papan.style.transform=`rotate(${putar}deg)`;anim=null;a.cancel();if(!S.isConnected||!dlg.open)return;hasil=isi[i];dlg.querySelector('#uN').textContent=hasil.t.name;dlg.querySelector('#uK').textContent=`${km(hasil.d)}, ${ST[hasil.h[0]][0].toLowerCase()}, ${hargaTeks(hasil)}${hasil.p&&!hasil.p.real?' (perkiraan)':''}`;dlg.querySelector('#uB').disabled=dlg.querySelector('#uP').disabled=false;
+      if(!tenang.matches){const R=dlg.querySelector('.roda');R.insertAdjacentHTML('beforeend',Array.from({length:22},(_,k)=>`<i class="konfeti" style="background:${['#c92f57','#ffc94d','#6fb377','#6cbcd8','#b79ae8'][k%5]};--dx:${Math.cos(k*.57)*(90+k*5)|0}px;--dy:${Math.sin(k*.57)*(90+k*5)-40|0}px"></i>`).join(''));setTimeout(()=>R.querySelectorAll('.konfeti').forEach(x=>x.remove()),1000)}}};
+  lukis();mulai(350)};
 
 // ---------- tambah tempat sendiri ----------
 $('tambahT').onclick=()=>{
